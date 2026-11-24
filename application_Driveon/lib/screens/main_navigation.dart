@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'user_provider.dart';
 import 'login_screen.dart';
 import 'catalog_screen.dart';
@@ -19,6 +20,8 @@ class _MainNavigationState extends State<MainNavigation> {
   int _favoritesVersion = 0;
   int _rentedVersion = 0;
 
+  String _searchQuery = '';
+
   void _refreshFavorites() {
     setState(() {
       _favoritesVersion++;
@@ -31,32 +34,40 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  // Riceve la ricerca dalla Home e apre la pagina Auto.
+  void _searchCars(String query) {
+    setState(() {
+      _searchQuery = query.trim();
+      _selectedIndex = 1;
+    });
+  }
+
+  void _openCatalog() {
+    setState(() {
+      _selectedIndex = 1;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      HomeScreen(
-          onOpenCatalog: () {
-           setState(() => _selectedIndex = 1);
-          },
-      ),
+      HomeScreen(onOpenCatalog: _openCatalog, onSearch: _searchCars),
+
       CatalogScreen(
+        searchQuery: _searchQuery,
         onFavoritesChanged: _refreshFavorites,
         onRentalChanged: _refreshRented,
       ),
-      FavoritesScreen(
-        key: ValueKey('favorites_$_favoritesVersion'),
-      ),
-      RentedScreen(
-        key: ValueKey('rented_$_rentedVersion'),
-      ),
+
+      FavoritesScreen(key: ValueKey('favorites_$_favoritesVersion')),
+
+      RentedScreen(key: ValueKey('rented_$_rentedVersion')),
+
       const ProfileScreen(),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: Color(0xFF20272D))),
@@ -81,16 +92,15 @@ class _MainNavigationState extends State<MainNavigation> {
                   icon: Icons.directions_car_outlined,
                   activeIcon: Icons.directions_car,
                   selected: _selectedIndex == 1,
-                  onTap: () => setState(() => _selectedIndex = 1),
+                  onTap: _openCatalog,
                 ),
-                // --- STELLA AL POSTO DEL CUORE ---
                 _NavItem(
                   label: 'Preferiti',
-                  icon: Icons.star_border, // <-- Stella vuota
-                  activeIcon: Icons.star,  // <-- Stella piena
+                  icon: Icons.star_border,
+                  activeIcon: Icons.star,
                   selected: _selectedIndex == 2,
                   onTap: () => setState(() => _selectedIndex = 2),
-                  isFavorite: true, // <-- Colore ambra quando attivo
+                  isFavorite: true,
                 ),
                 _NavItem(
                   label: 'Noleggi',
@@ -121,7 +131,7 @@ class _NavItem extends StatelessWidget {
   final IconData activeIcon;
   final bool selected;
   final VoidCallback onTap;
-  final bool isFavorite; // <-- Per colorare la stella di ambra
+  final bool isFavorite;
 
   const _NavItem({
     required this.label,
@@ -134,10 +144,10 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Se è "Preferiti" e selezionato, usa l'ambra. Altrimenti il verde.
     final Color activeColor = isFavorite
-        ? const Color(0xFFF2C14E) // Ambra
-        : const Color(0xFFB7F56A); // Verde
+        ? const Color(0xFFF2C14E)
+        : const Color(0xFFB7F56A);
+
     final foreground = selected ? activeColor : Colors.white70;
     final background = selected ? const Color(0xFF1B2127) : Colors.transparent;
 
@@ -171,7 +181,7 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-// --- SCHERMATA PROFILO ---
+// SCHERMATA PROFILO
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -220,15 +230,13 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               userProvider.userEmail ?? 'Email non disponibile',
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 16,
-              ),
+              style: const TextStyle(color: Colors.white70, fontSize: 16),
             ),
             const SizedBox(height: 40),
             ElevatedButton(
               onPressed: () async {
                 await userProvider.logout();
+
                 if (context.mounted) {
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -239,17 +247,17 @@ class ProfileScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF2C14E),
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 14,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: const Text(
                 'Logout',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
           ],

@@ -13,6 +13,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenCatalog,
     required this.onSearch,
   });
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -46,13 +47,27 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HomeContent extends StatelessWidget {
+class _HomeContent extends StatefulWidget {
   final VoidCallback onOpenCatalog;
   final ValueChanged<String> onSearch;
 
   const _HomeContent({required this.onOpenCatalog, required this.onSearch});
+
+  @override
+  State<_HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<_HomeContent> {
+  final TextEditingController _searchController = TextEditingController();
+
   // VIN della Toyota Highlander
   static const String _featuredVin = 'JTMB3REB1LJ012345';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,24 +114,57 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: 22),
 
           // BARRA DI RICERCA
-          Container(
+          SizedBox(
             height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B2127),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Row(
-              children: [
-                SizedBox(width: 16),
-                Icon(Icons.search, color: Color(0xFF9AA3A8)),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '',
-                    style: TextStyle(color: Color(0xFF9AA3A8), fontSize: 16),
+            child: TextField(
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) {
+                  widget.onSearch(value);
+                }
+              },
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+              decoration: InputDecoration(
+                hintText: 'Cerca marca o modello',
+                hintStyle: const TextStyle(
+                  color: Color(0xFF9AA3A8),
+                  fontSize: 16,
+                ),
+                prefixIcon: const Icon(Icons.search, color: Color(0xFF9AA3A8)),
+
+                // PULSANTE PER CANCELLARE LA RICERCA
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.close, color: Color(0xFF9AA3A8)),
+                  onPressed: () {
+                    _searchController.clear();
+
+                    FocusScope.of(context).unfocus();
+
+                    // Apre Auto e mostra tutte le macchine
+                    widget.onSearch('');
+                  },
+                ),
+
+                filled: true,
+                fillColor: const Color(0xFF1B2127),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFB7F56A),
+                    width: 1,
                   ),
                 ),
-              ],
+              ),
             ),
           ),
 
@@ -130,7 +178,7 @@ class _HomeContent extends StatelessWidget {
                   title: 'Standard',
                   subtitle: 'Pratica, ogni giorno',
                   icon: Icons.local_taxi_rounded,
-                  onTap: onOpenCatalog,
+                  onTap: widget.onOpenCatalog,
                 ),
               ),
 
@@ -141,7 +189,7 @@ class _HomeContent extends StatelessWidget {
                   title: 'Luxury',
                   subtitle: 'Oltre l’ordinario',
                   icon: Icons.auto_awesome,
-                  onTap: onOpenCatalog,
+                  onTap: widget.onOpenCatalog,
                 ),
               ),
             ],
@@ -163,7 +211,7 @@ class _HomeContent extends StatelessWidget {
               ),
 
               TextButton(
-                onPressed: onOpenCatalog,
+                onPressed: widget.onOpenCatalog,
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFB7F56A),
                   padding: EdgeInsets.zero,
@@ -268,7 +316,7 @@ class _HomeContent extends StatelessWidget {
               ),
 
               TextButton(
-                onPressed: onOpenCatalog,
+                onPressed: widget.onOpenCatalog,
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFB7F56A),
                   padding: EdgeInsets.zero,
