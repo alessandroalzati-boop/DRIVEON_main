@@ -6,9 +6,13 @@ import 'car_details_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenCatalog;
+  final ValueChanged<String> onSearch;
 
-  const HomeScreen({super.key, required this.onOpenCatalog});
-
+  const HomeScreen({
+    super.key,
+    required this.onOpenCatalog,
+    required this.onSearch,
+  });
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -30,7 +34,10 @@ class HomeScreen extends StatelessWidget {
                 color: const Color(0xFF10151A),
                 borderRadius: BorderRadius.circular(isTablet ? 32 : 0),
               ),
-              child: _HomeContent(onOpenCatalog: onOpenCatalog),
+              child: _HomeContent(
+                onOpenCatalog: onOpenCatalog,
+                onSearch: onSearch,
+              ),
             ),
           ),
         ),
@@ -41,9 +48,9 @@ class HomeScreen extends StatelessWidget {
 
 class _HomeContent extends StatelessWidget {
   final VoidCallback onOpenCatalog;
+  final ValueChanged<String> onSearch;
 
-  const _HomeContent({required this.onOpenCatalog});
-
+  const _HomeContent({required this.onOpenCatalog, required this.onSearch});
   // VIN della Toyota Highlander
   static const String _featuredVin = 'JTMB3REB1LJ012345';
 
@@ -105,7 +112,7 @@ class _HomeContent extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Cerca marca o modello',
+                    '',
                     style: TextStyle(color: Color(0xFF9AA3A8), fontSize: 16),
                   ),
                 ),
