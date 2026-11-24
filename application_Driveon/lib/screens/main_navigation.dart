@@ -34,7 +34,11 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      const HomeScreen(),
+      HomeScreen(
+          onOpenCatalog: () {
+           setState(() => _selectedIndex = 1);
+          },
+      ),
       CatalogScreen(
         onFavoritesChanged: _refreshFavorites,
         onRentalChanged: _refreshRented,

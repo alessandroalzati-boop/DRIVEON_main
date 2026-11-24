@@ -1,12 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'user_provider.dart';
-import 'catalog_screen.dart';
 import 'car_details_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final VoidCallback onOpenCatalog;
+
+  const HomeScreen({super.key, required this.onOpenCatalog});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class HomeScreen extends StatelessWidget {
                 color: const Color(0xFF10151A),
                 borderRadius: BorderRadius.circular(isTablet ? 32 : 0),
               ),
-              child: const _HomeContent(),
+              child: _HomeContent(onOpenCatalog: onOpenCatalog),
             ),
           ),
         ),
@@ -39,18 +40,21 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HomeContent extends StatelessWidget {
-  const _HomeContent();
+  final VoidCallback onOpenCatalog;
 
-  // VIN REALE della Toyota Highlander (presente nel catalogo)
+  const _HomeContent({required this.onOpenCatalog});
+
+  // VIN della Toyota Highlander
   static const String _featuredVin = 'JTMB3REB1LJ012345';
 
   @override
   Widget build(BuildContext context) {
     final userProvider = Provider.of<UserProvider>(context);
+
     final userEmail = userProvider.userEmail ?? 'Ospite';
     final userName = userProvider.userName ?? '';
-    final isFeaturedFavorite =
-        userProvider.favoriteVins.contains(_featuredVin);
+
+    final isFeaturedFavorite = userProvider.favoriteVins.contains(_featuredVin);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
@@ -87,6 +91,7 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 22),
 
+          // BARRA DI RICERCA
           Container(
             height: 52,
             decoration: BoxDecoration(
@@ -101,10 +106,7 @@ class _HomeContent extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Cerca marca o modello',
-                    style: TextStyle(
-                      color: Color(0xFF9AA3A8),
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Color(0xFF9AA3A8), fontSize: 16),
                   ),
                 ),
               ],
@@ -113,6 +115,7 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 22),
 
+          // CATEGORIE STANDARD E LUXURY
           Row(
             children: [
               Expanded(
@@ -120,26 +123,18 @@ class _HomeContent extends StatelessWidget {
                   title: 'Standard',
                   subtitle: 'Pratica, ogni giorno',
                   icon: Icons.local_taxi_rounded,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CatalogScreen(),
-                    ),
-                  ),
+                  onTap: onOpenCatalog,
                 ),
               ),
+
               const SizedBox(width: 12),
+
               Expanded(
                 child: _CategoryCard(
                   title: 'Luxury',
                   subtitle: 'Oltre l’ordinario',
                   icon: Icons.auto_awesome,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CatalogScreen(),
-                    ),
-                  ),
+                  onTap: onOpenCatalog,
                 ),
               ),
             ],
@@ -147,6 +142,7 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 22),
 
+          // IN PRIMO PIANO
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -158,23 +154,16 @@ class _HomeContent extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+
               TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CatalogScreen(),
-                  ),
-                ),
+                onPressed: onOpenCatalog,
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFB7F56A),
                   padding: EdgeInsets.zero,
                 ),
                 child: const Text(
                   'Esplora tutte',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
               ),
             ],
@@ -182,6 +171,7 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 14),
 
+          // AUTO IN EVIDENZA
           _FeaturedCard(
             vin: _featuredVin,
             isFavorite: isFeaturedFavorite,
@@ -195,20 +185,19 @@ class _HomeContent extends StatelessWidget {
                   brand: 'Toyota',
                   model: 'Highlander',
                   price: '569',
-                  image:
-                      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+                  image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
                   year: 2022,
                   mileage: '24.500 km',
                   region: 'Europa',
                   fuel: 'Benzina',
                   transmission: 'Automatico',
-                  description:
-                      'Toyota Highlander del 2022, alimentazione Benzina, cambio Automatico. Potenza 295 CV, cilindrata 3.5L.',
+                  description: 'Toyota Highlander del 2022, alimentazione Benzina, cambio Automatico. Potenza 295 CV, cilindrata 3.5L.',
                 ),
               ),
             ),
           ),
 
+          // INFORMAZIONI AUTO
           Container(
             padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
             child: Row(
@@ -224,6 +213,7 @@ class _HomeContent extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 RichText(
                   text: const TextSpan(
                     children: [
@@ -252,14 +242,12 @@ class _HomeContent extends StatelessWidget {
 
           const Text(
             '295 CV · Automatico · Benzina',
-            style: TextStyle(
-              color: Color(0xFFB7BDC1),
-              fontSize: 15,
-            ),
+            style: TextStyle(color: Color(0xFFB7BDC1), fontSize: 15),
           ),
 
           const SizedBox(height: 22),
 
+          // LE PIÙ RICHIESTE
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -271,23 +259,16 @@ class _HomeContent extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+
               TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CatalogScreen(),
-                  ),
-                ),
+                onPressed: onOpenCatalog,
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFFB7F56A),
                   padding: EdgeInsets.zero,
                 ),
                 child: const Text(
                   'Vedi tutte',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
               ),
             ],
@@ -295,12 +276,12 @@ class _HomeContent extends StatelessWidget {
 
           const SizedBox(height: 10),
 
+          // FIAT 500
           _PopularCarItem(
             title: 'Fiat 500 Hybrid',
             subtitle: 'Standard · Ibrida · 4 posti',
             price: '€49 / giorno',
-            image:
-                'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80',
+            image: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -308,15 +289,13 @@ class _HomeContent extends StatelessWidget {
                   brand: 'Fiat',
                   model: '500 Hybrid',
                   price: '49',
-                  image:
-                      'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80',
+                  image: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=900&q=80',
                   year: 2023,
                   mileage: '10.000 km',
                   region: 'Europa',
                   fuel: 'Ibrida',
                   transmission: 'Automatico',
-                  description:
-                      'Fiat 500 Hybrid, 4 posti, ideale per la città.',
+                  description: 'Fiat 500 Hybrid, 4 posti, ideale per la città.',
                 ),
               ),
             ),
@@ -327,7 +306,7 @@ class _HomeContent extends StatelessWidget {
   }
 }
 
-// --- WIDGET DELLA CARD IN PRIMO PIANO (CON STELLA) ---
+// WIDGET DELLA CARD IN PRIMO PIANO
 class _FeaturedCard extends StatelessWidget {
   final String vin;
   final bool isFavorite;
@@ -382,7 +361,7 @@ class _FeaturedCard extends StatelessWidget {
                 ),
               ),
 
-              // STELLA PER I PREFERITI
+              // PREFERITI
               Positioned(
                 top: 12,
                 right: 12,
@@ -411,7 +390,7 @@ class _FeaturedCard extends StatelessWidget {
   }
 }
 
-// --- WIDGET DEL BRAND E AVATAR UTENTE ---
+// WIDGET BRAND E AVATAR
 class _BrandRow extends StatelessWidget {
   final String userName;
 
@@ -441,7 +420,9 @@ class _BrandRow extends StatelessWidget {
                 ),
               ),
             ),
+
             const SizedBox(width: 10),
+
             const Text(
               'DRIVEON.',
               style: TextStyle(
@@ -454,25 +435,24 @@ class _BrandRow extends StatelessWidget {
           ],
         ),
 
-        // AVATAR GRANDE CON INIZIALE DINAMICA
         CircleAvatar(
-  radius: 22,
-  backgroundColor: const Color(0xFF1C232A),
-  child: Text(
-    iniziale,
-    style: const TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      fontSize: 18,
-    ),
-  ),
-),
+          radius: 22,
+          backgroundColor: const Color(0xFF1C232A),
+          child: Text(
+            iniziale,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-// --- WIDGET DELLE CATEGORIE (Standard / Luxury) ---
+// WIDGET CATEGORIE
 class _CategoryCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -507,13 +487,11 @@ class _CategoryCard extends StatelessWidget {
                 color: Color(0xFF12181C),
                 borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
-              child: Icon(
-                icon,
-                color: const Color(0xFFB7F56A),
-                size: 22,
-              ),
+              child: Icon(icon, color: const Color(0xFFB7F56A), size: 22),
             ),
+
             const SizedBox(width: 12),
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +504,9 @@ class _CategoryCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 4),
+
                   Text(
                     subtitle,
                     style: const TextStyle(
@@ -544,7 +524,7 @@ class _CategoryCard extends StatelessWidget {
   }
 }
 
-// --- WIDGET DELL'ITEM "LE PIÙ RICHIESTE" ---
+// WIDGET AUTO PIÙ RICHIESTA
 class _PopularCarItem extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -581,12 +561,15 @@ class _PopularCarItem extends StatelessWidget {
                 fit: BoxFit.cover,
               ),
             ),
+
             const SizedBox(width: 10),
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 6),
+
                   Text(
                     title,
                     style: const TextStyle(
@@ -595,7 +578,9 @@ class _PopularCarItem extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 4),
+
                   Text(
                     subtitle,
                     style: const TextStyle(
@@ -603,7 +588,9 @@ class _PopularCarItem extends StatelessWidget {
                       fontSize: 12,
                     ),
                   ),
+
                   const SizedBox(height: 8),
+
                   Text(
                     price,
                     style: const TextStyle(
@@ -615,11 +602,8 @@ class _PopularCarItem extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
-              Icons.arrow_forward,
-              color: Color(0xFFB7F56A),
-              size: 22,
-            ),
+
+            const Icon(Icons.arrow_forward, color: Color(0xFFB7F56A), size: 22),
           ],
         ),
       ),
